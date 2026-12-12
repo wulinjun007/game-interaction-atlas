@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从玩家意图、输入与反馈出发，查阅游戏交互设计的原理、模式、案例与评审工具。">
+  <meta name="theme-color" content="#ffffff">
+  <title>游戏交互设计知识库 · Game Interaction Atlas</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./assets/icons.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/"><img src="./assets/icon.svg" alt="" width="29" height="29"><span lang="en">Game Interaction Atlas</span><span class="sr-only">首页</span></a>
+      <nav class="primary-nav" aria-label="主导航">
+        <a href="#/" data-nav="home">总览</a>
+        <a href="#/topics" data-nav="topics">知识框架</a>
+        <a href="#/patterns" data-nav="patterns">设计模式</a>
+        <a href="#/cases" data-nav="cases">游戏案例</a>
+        <a href="#/sources" data-nav="sources">资料与开源</a>
+      </nav>
+      <button class="icon-button site-search" type="button" data-search aria-label="搜索知识库" title="搜索知识库"><span data-icon="search"></span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="footer-brand" href="#/">Game Interaction Atlas</a>
+      <span>游戏交互设计知识库</span>
+      <a href="#/sources">来源与方法</a>
+      <a href="https://github.com/wulinjun007/game-interaction-atlas" target="_blank" rel="noopener noreferrer">GitHub 源码 <span data-icon="arrow-up-right"></span></a>
+    </div>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-head">
+      <span data-icon="search"></span>
+      <label class="sr-only" id="search-title" for="search-input">搜索知识库</label>
+      <input id="search-input" type="search" placeholder="搜索知识、模式、案例或来源" autocomplete="off">
+      <button class="icon-button" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索"><span data-icon="x"></span></button>
+    </div>
+    <div class="search-body">
+      <p class="search-meta" id="search-meta" role="status"></p>
+      <ul id="search-results" class="search-results"></ul>
+    </div>
+  </dialog>
+  <noscript><p class="wrap no-script">请开启 JavaScript，或在仓库中阅读知识库的结构化源文件。</p></noscript>
+</body>
+</html>
