@@ -42,7 +42,6 @@ code { overflow-wrap: anywhere; }
 .icon-button .icon { width: 21px; height: 21px; }
 .home-heading { padding-block: 46px 32px; text-align: center; }
 .kicker { color: var(--muted); font-size: 13px; font-weight: 650; }
-.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #007b74; vertical-align: 2px; }
 .home h1, .page-head h1 { margin-block: 8px 12px; font-size: 54px; font-weight: 720; }
 .intro { color: var(--muted); font-size: 19px; line-height: 1.65; }
 .home-heading .intro { text-wrap: balance; }
@@ -53,7 +52,7 @@ code { overflow-wrap: anywhere; }
 .moment > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .moment-content { width: min(100%, 440px); padding: 34px 0 34px 48px; }
 .moment-content .moment-label { margin: 0 0 8px; color: #c8dfef; font-size: 13px; font-weight: 650; }
-.moment h2 { font-size: 40px; }
+.moment h2 { font-size: 34px; }
 .moment-content p { max-width: 29em; margin-block: 11px 20px; color: #e1e4ea; font-size: 15px; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 650; text-align: center; }
 .button .icon { width: 17px; height: 17px; }
@@ -206,6 +205,73 @@ dialog::backdrop { background: #15151875; }
 .search-label { color: var(--blue); font-size: 12px; }
 .search-results .icon { width: 14px; height: 14px; color: var(--blue); }
 .no-script { padding-block: 20px; }
+
+.muted, .source-note { color: var(--muted); font-size: 14px; }
+.evidence-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+.evidence-layout h2 { margin: 7px 0 8px; font-size: 28px; }
+.evidence-layout .muted { margin-top: 6px; }
+.sample-links, .bench-actions { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; margin-top: 9px; }
+.receipt-figure, .workflow-diagram { margin: 0; padding: 18px; background: var(--soft); border-radius: 8px; }
+.receipt-figure figcaption, .workflow-diagram figcaption { margin-bottom: 12px; color: var(--muted); font-size: 14px; }
+.receipt-path { width: 100%; border-spacing: 4px; table-layout: fixed; font-size: 13px; }
+.receipt-path td, .receipt-path th { height: 40px; padding: 3px 4px; text-align: center; }
+.receipt-path :is(td,th):first-child { width: 41px; }
+.receipt-path thead th { height: 30px; color: var(--muted); font-weight: 500; }
+.receipt-path tbody td { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.receipt-path tbody .receipt-unknown { color: #824807; border-color: #d7b274; background: #fff2dc; font-weight: 650; }
+.bench-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); }
+.bench-section h2, .design-pairs h2 { margin-bottom: 8px; font-size: 24px; }
+.bench-section > .filter-bar { margin-block: 12px; }
+.evidence-rows { margin-bottom: 16px; }
+.evidence-rows > div, .workflow-facts > div { display: grid; grid-template-columns: 95px minmax(0,1fr); gap: 8px; padding-block: 7px; border-bottom: 1px solid var(--line); }
+.evidence-rows > div { grid-template-columns: 32px minmax(0,1fr); }
+.evidence-rows dt, .workflow-facts dt { color: var(--blue); font-weight: 650; }
+.evidence-rows dd, .workflow-facts dd { overflow-wrap: anywhere; }
+.source-note { margin-top: 6px; }
+.branch-track, .lab-lane { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
+.branch-track button, .lab-lane > li { width: 100%; min-height: 61px; padding: 5px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+.branch-track button span, .lab-lane span { display: block; font-size: 11px; font-variant-numeric: tabular-nums; }
+.branch-track button[aria-current], .lab-lane [aria-current] { background: var(--blue-light); border-color: #98c6f3; color: var(--blue); font-weight: 650; }
+.branch-track button:hover:not([aria-current]) { background: var(--soft); }
+.lab-lane { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 14px; }
+.lab-lane > li { display: grid; align-content: center; justify-items: center; min-height: 47px; }
+.lab-lane + .lab-state { margin-top: 8px; }
+.branch-readout { min-height: 44px; margin-top: 8px; padding: 9px 12px; border-left: 2px solid #98c6f3; background: var(--soft); }
+.branch-readout strong { margin-right: 6px; }
+.bench-actions button:disabled { border-color: var(--line); background: #efeff2; color: #636369; cursor: default; }
+.note-label { display: block; margin-bottom: 6px; font-size: 14px; }
+#bench-notes { display: block; width: min(100%, 730px); margin-bottom: 6px; padding: 8px 10px; border: 1px solid #898992; border-radius: 6px; resize: vertical; font: inherit; }
+.work-intro { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 12px 15px; margin-bottom: 15px; background: var(--soft); }
+.work-intro p { color: var(--muted); font-size: 14px; }
+.work-intro .more { margin-right: 10px; }
+.workflow-diagram { margin-block: 14px; }
+.workflow-diagram > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+.workflow-diagram > div span { display: grid; place-items: center; padding: 6px; min-height: 47px; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-align: center; font-size: 13px; overflow-wrap: anywhere; }
+.workflow-diagram p, .design-pairs p { margin-block: 6px; color: var(--muted); font-size: 14px; }
+.workflow-facts + p { margin: 10px 0 19px; }
+.article h1 { overflow-wrap: anywhere; }
+.diagram-gallery { padding-bottom: 38px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.diagram-gallery > p { grid-column: 1/-1; }
+.diagram-gallery section { min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.diagram-gallery h2 { font-size: 16px; overflow-wrap: anywhere; }
+.diagram-gallery .workflow-diagram { margin-block: 5px 0; padding: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .search-head { animation: atlas-appear .16s ease-out both; }
+  .lab-state:is(.pending,.denied,.unknown,.done), .branch-readout { animation: atlas-appear .13s ease-out both; }
+  @keyframes atlas-appear {
+    from { opacity: .84; }
+    to { opacity: 1; }
+  }
+}
+@media (max-width: 620px) {
+  .evidence-layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .workflow-diagram > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workflow-table td, .workflow-table th { font-size: 12px; }
+  .workflow-table td:nth-child(3) { min-width: 57px; }
+  .branch-track { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .branch-track button { min-height: 54px; font-size: 13px; }
+  .design-pairs, .diagram-gallery { grid-template-columns: minmax(0,1fr); }
+}
 
 @media (max-width: 1000px) {
   .topbar-inner { gap: 15px; }

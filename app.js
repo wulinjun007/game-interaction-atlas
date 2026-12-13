@@ -6,7 +6,7 @@
   const searchInput = document.querySelector("#search-input");
   const sourceById = new Map(db.sources.map(item => [item.id, item]));
   const topicById = new Map(db.topics.map(item => [item.id, item]));
-  const names = {topics:"知识框架", patterns:"设计模式", cases:"游戏案例", sources:"资料与开源", lab:"交互实验", review:"评审清单"};
+  const names = {topics:"知识框架", patterns:"设计模式", cases:"游戏案例", sources:"资料与开源", lab:"交互实验", review:"评审清单", bench:"补给舱评审", workflows:"工作流与设计参考"};
   const number = new Intl.NumberFormat("zh-CN");
   let loopIndex = 0;
   let filter = "all";
@@ -25,22 +25,23 @@
   const crumbs = page => `<nav class="crumbs" aria-label="当前位置"><a href="#/">总览</a>${icon("chevron-right")}<a href="${route(page)}">${names[page]}</a></nav>`;
   const refLinks = ids => `<ul class="ref-list">${ids.map(id => {const s=sourceById.get(id); return `<li>${ext(s.url,s.title)}<span>${s.tag} · ${s.org}</span></li>`;}).join("")}</ul>`;
   const tint = (i) => ["blue","teal","amber","blue","violet","teal","blue","violet","amber","teal"][i%10];
+  const bench=globalThis.ATLAS_BENCH;
+  const benchHelpers={head,more,ref:ext,icon,escape};
 
   function home() {
     return `<div class="home">
       <section class="wrap home-heading">
-        <p class="kicker"><span class="status-dot"></span> Game UX · 交互设计</p>
         <h1>游戏交互设计知识库</h1>
-        <p class="intro">从玩家意图到系统反馈，用第一性原理拆解游戏交互。</p>
-        <div class="quick-links"><a href="#/topics">知识框架 ${icon("chevron-right")}</a><a href="#/cases">案例索引 ${icon("chevron-right")}</a><a href="#/review">设计评审 ${icon("chevron-right")}</a></div>
+        <p class="intro">玩家按下按钮后，系统做了什么？玩家又怎么知道？</p>
+        <div class="quick-links"><a href="#/topics">知识框架 ${icon("chevron-right")}</a><a href="#/bench">补给舱评审 ${icon("chevron-right")}</a><a href="#/workflows">工作流对照 ${icon("chevron-right")}</a></div>
       </section>
       <section class="wrap moment-wrap" aria-labelledby="moment-title">
         <div class="moment">
           <img src="./assets/controller.webp" alt="" width="1920" height="640" fetchpriority="high">
           <div class="moment-content">
-            <p class="moment-label">交互实验 · 01</p>
-            <h2 id="moment-title">一次按下之后</h2>
-            <p>按下不等于完成。观察动作被接收、校验、确认，以及意外发生时怎样恢复。</p>
+            <p class="moment-label">交互实验 · 补给舱</p>
+            <h2 id="moment-title">没收到回执，能再按吗？</h2>
+            <p>用一张通行证打开补给舱。对照到账、被拒绝和没收到回执，看看补给数何时更新。</p>
             <a class="button moment-button" href="#/lab">打开交互实验 ${icon("arrow-right")}</a>
           </div>
         </div>
@@ -55,7 +56,7 @@
         <div class="topic-grid">${db.topics.map(topicTile).join("")}</div>
       </div></section>
       <section class="wrap home-paths" aria-label="更多入口">
-        ${[["layers","设计模式","把常见问题转换成可落地的设计决策。","patterns"],["library-big","游戏案例","对照游戏与设备团队的公开原文。","cases"],["clipboard-check","评审清单","逐条核对主路径、异常和验证证据。","review"]].map(([i,t,d,r])=>`<a href="${route(r)}">${icon(i)}<div><h2>${t}</h2><p>${d}</p></div>${icon("chevron-right")}</a>`).join("")}
+        ${[["layers","设计模式","改键、长按替代、失败与恢复。","patterns"],["library-big","游戏案例","《最后生还者 第二部》《斯普拉遁 3》等团队的公开记录。","cases"],["clipboard-check","评审清单","核对设计和测试证据，导出 Markdown。","review"]].map(([i,t,d,r])=>`<a href="${route(r)}">${icon(i)}<div><h2>${t}</h2><p>${d}</p></div>${icon("chevron-right")}</a>`).join("")}
       </section>
     </div>`;
   }
@@ -142,10 +143,10 @@
     window.clearTimeout(sim.timer);
     sim = {mode,status:"ready",supplies:0,commits:0,log:[["就绪","补给舱已扫描。开启需要 1 张通行证。"]]};
   }
-  const stateLabels = {ready:"可尝试开启",pending:"正在验证",denied:"未通过校验",unknown:"尚无结果",done:"补给已入账"};
-  const stateWhy = {ready:"当前补给：0 · 每次授权最多入账一次。",pending:"系统已收到开启请求，尚未确认资源变化。",denied:"没有可用通行证；资源没有变化。",unknown:"客户端未收到回执。请查询原请求的结果。",done:"已确认获得 1 份补给。"};
+  const stateLabels = {ready:"可尝试开启",pending:"正在检查通行证",denied:"缺少通行证",unknown:"没收到回执",done:"补给已入账"};
+  const stateWhy = {ready:"开启补给舱需要 1 张通行证。",pending:"系统已收到请求，还没确认补给是否到账。",denied:"没有扣除通行证，也没有发放补给。",unknown:"用「查询原请求」确认结果，不用重新申请。",done:"已确认获得 1 份补给。"};
   function lab() {
-    return `${head("一次按下之后","补给舱模拟：追踪接受、权威结果与反馈的区别。","交互实验")}
+    return `${head("打开补给舱","选择一种情境，看看玩家收到的提示和系统记录是否一致。","交互实验")}
       <div class="wrap lab-layout">
         <section class="lab-tool" aria-label="补给舱实验">
           <div class="lab-top"><span>补给舱</span><button class="icon-button" type="button" data-lab="reset" aria-label="重置实验" title="重置实验">${icon("rotate-ccw")}</button></div>
@@ -155,12 +156,15 @@
         </section>
         <section class="lab-trace" aria-labelledby="trace-title"><p class="kicker">模拟记录</p><h2 id="trace-title">事件序列</h2><ol id="lab-log"></ol></section>
       </div>
-      <div class="wrap lab-readout">${drill("验证要点",`<p>成功会更新可见补给数；明确失败不更新；回执丢失时，界面先保留不确定性，查询确认后才更新。模拟不连接真实服务器。</p><div class="tag-list">${anchors("patterns",db.patterns.filter(i=>["p-pending","p-reconcile","p-preview"].includes(i.id)))}</div>`)}</div>`;
+      <div class="wrap lab-readout">${drill("验证要点",`<p>成功会更新可见补给数；明确失败不更新；回执丢失时，界面先保留不确定性，查询确认后才更新。模拟不连接真实服务器。</p><div class="tag-list">${anchors("patterns",db.patterns.filter(i=>["p-pending","p-reconcile","p-preview"].includes(i.id)))}</div>${more("#/bench","查看状态表并导出评审")}`)}</div>`;
   }
   function updateLab() {
     const body=document.querySelector("#lab-body");
     if(!body) return;
-    body.innerHTML=`<div class="lab-state ${sim.status}" role="status"><span class="lab-state-icon">${icon({ready:"package",pending:"activity",denied:"circle-alert",unknown:"circle-help",done:"circle-check"}[sim.status])}</span><div><h2>${stateLabels[sim.status]}</h2><p>${stateWhy[sim.status]}</p></div></div><dl class="lab-values"><div><dt>通行证</dt><dd>${sim.mode==="denied" || sim.supplies>0 ? 0:1}</dd></div><div><dt>可见补给</dt><dd id="supply-count">${sim.supplies}</dd></div><div><dt>模拟提交</dt><dd id="commit-count">${sim.commits}</dd></div></dl>`;
+    const lane=sim.status==="done"||sim.status==="denied"?2:sim.status==="ready"?0:1;
+    if(["denied","unknown","done"].includes(sim.status))
+      bench.observe(sim.mode,`- ${casesLab[sim.mode]}：${stateLabels[sim.status]}；补给 ${sim.supplies}，提交 ${sim.commits}；${sim.log.map(e=>e[0]).join(" → ")}`);
+    body.innerHTML=`<ol class="lab-lane" aria-label="补给舱状态轨道">${["待操作","等待与核对","权威结果"].map((s,i)=>`<li ${i===lane?'aria-current="step"':""}><span>0${i+1}</span>${s}</li>`).join("")}</ol><div class="lab-state ${sim.status}" role="status"><span class="lab-state-icon">${icon({ready:"package",pending:"activity",denied:"circle-alert",unknown:"circle-help",done:"circle-check"}[sim.status])}</span><div><h2>${stateLabels[sim.status]}</h2><p>${stateWhy[sim.status]}</p></div></div><dl class="lab-values"><div><dt>通行证</dt><dd>${sim.mode==="denied" || sim.supplies>0 ? 0:1}</dd></div><div><dt>可见补给</dt><dd id="supply-count">${sim.supplies}</dd></div><div><dt>模拟提交</dt><dd id="commit-count">${sim.commits}</dd></div></dl>`;
     document.querySelector("#lab-log").innerHTML=sim.log.map(([title,desc])=>`<li><div><strong>${title}</strong><p>${desc}</p></div></li>`).join("");
     document.querySelector('[data-lab="request"]').setAttribute("aria-disabled",String(sim.status!=="ready"));
     document.querySelector('[data-lab="check"]').setAttribute("aria-disabled",String(sim.status!=="unknown"));
@@ -227,9 +231,9 @@
     if(priorPage!=="lab" && page==="lab") resetLab();
     priorPage=page;
     const item=id && Object.hasOwn(routeLists,page) ? routeLists[page].find(e=>e.id===id):null;
-    const views={home,topics,patterns:()=>collection("patterns",item),cases:()=>collection("cases",item),sources,lab,review};
+    const views={home,topics,patterns:()=>collection("patterns",item),cases:()=>collection("cases",item),sources,lab,review,bench:()=>bench.panels(benchHelpers),workflows:()=>bench.workflowPage(id,benchHelpers)};
     const githubIndex=!extra && page==="sources" && id==="github";
-    const valid=!extra && Object.hasOwn(views,page) && (!id||item||githubIndex);
+    const valid=!extra && Object.hasOwn(views,page) && (!id||item||githubIndex||page==="workflows"&&bench.valid(id));
     main.innerHTML=valid?views[page](item):`${head("找不到这个条目","这个链接可能已变更。")}<div class="wrap page-list">${more("#/","返回总览")}</div>`;
     if(page==="lab" && valid) updateLab();
     document.querySelectorAll("[data-nav]").forEach(link=>{
@@ -246,14 +250,17 @@
   const searchItems=[
     ...Object.entries(routeLists).flatMap(([page,list])=>list.map(e=>({title:e.title,label:e.tag||names[page],desc:e.desc,url:route(page,e.id),hay:Object.values(e).filter(s=>typeof s==="string").join(" ").toLowerCase()}))),
     ...db.repos.map(e=>({title:e.title,label:"GitHub",desc:e.desc,url:e.url,hay:(e.title+" "+e.desc).toLowerCase()})),
-    {title:"一次按下之后",label:"交互实验",desc:"补给舱模拟：成功、拒绝和结果未知",url:"#/lab",hay:"实验 模拟 测试 补给舱 成功 拒绝 结果未知"},
+    ...bench.catalog.map(([name,,,,,,,desc])=>({title:name,label:"工作流",desc,url:"#/workflows/"+name.toLowerCase().replace("/","--"),hay:(name+" "+desc).toLowerCase()})),
+    {title:"补给舱评审",label:"评审样题",desc:"证据、状态表、工作流分支与草案导出",url:"#/bench",hay:"补给舱 评审 证据 反证 模型超时 人工退回"},
+    {title:"设计规范与动效",label:"调研",desc:"Apple HIG、Carbon 与 GitHub 设计系统快照",url:"#/workflows/design",hay:"设计规范 动效 apple carbon github 组件"},
+    {title:"打开补给舱",label:"交互实验",desc:"看补给何时到账，回执丢了怎么查",url:"#/lab",hay:"实验 模拟 测试 补给舱 成功 拒绝 结果未知 回执"},
     {title:"游戏交互评审清单",label:"评审工具",desc:"逐项核对证据，导出 Markdown",url:"#/review",hay:"评审 清单 证据 markdown 下载 导出"}
   ];
   function updateSearch() {
     const q=searchInput.value.trim().toLowerCase();
     const words=q.split(/\s+/);
     const items=q ? searchItems.filter(item=>words.every(w=>item.hay.includes(w))).sort((a,b)=>Number(b.title.toLowerCase().includes(q))-Number(a.title.toLowerCase().includes(q))):searchItems.filter(e=>["#/topics/input","#/topics/state","#/cases/c-genshin","#/lab","#/review"].includes(e.url));
-    document.querySelector("#search-meta").textContent=q ? (items.length ? `${items.length} 条结果${items.length>18?"，显示前 18 条":""}` : "没有匹配条目，试试「输入」或「反馈」。") : "常用条目";
+    document.querySelector("#search-meta").textContent=q ? (items.length ? `${items.length} 条结果${items.length>18?"，显示前 18 条":""}` : "没有匹配条目。试试「回执」「输入」或项目名。") : "常用条目";
     document.querySelector("#search-results").innerHTML=items.slice(0,18).map(e=>`<li><a href="${escape(e.url)}" ${e.url.startsWith("https:")?'target="_blank" rel="noopener noreferrer"':""}><span><strong>${escape(e.title)}</strong><small>${escape(e.desc)}</small></span><span class="search-label">${escape(e.label)}</span>${icon(e.url.startsWith("https:")?"arrow-up-right":"chevron-right")}</a></li>`).join("");
   }
   function openSearch(trigger) {
@@ -310,5 +317,6 @@
     if(location.hash==="#main") {main.focus();return;}
     render(true);
   });
+  bench.events(benchHelpers);
   render();
 })();

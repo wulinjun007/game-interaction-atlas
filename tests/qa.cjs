@@ -7,13 +7,15 @@ const { chromium } = require("playwright");
 const { AxeBuilder } = require("@axe-core/playwright");
 require("../data");
 require("../assets/icons");
+require("../workflow-catalog");
+require("../research-snapshot");
 
 const db = globalThis.ATLAS;
 const root = path.resolve(__dirname, "..");
 const localFile = pathToFileURL(path.join(root, "index.html")).href;
 const output = process.env.ATLAS_QA_OUTPUT || path.join(root, "qa-output");
 const flags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const navs = ["", "topics", "patterns", "cases", "sources", "lab", "review"];
+const navs = ["", "topics", "patterns", "cases", "sources", "lab", "review", "bench", "workflows", "workflows/design", "workflows/figures"];
 const lists = Object.fromEntries(["topics", "patterns", "cases", "sources"].map(k => [k, db[k]]));
 const expected = { topics: 10, patterns: 12, cases: 8, sources: 21, repos: 20, loop: 7, checklist: 10 };
 
@@ -193,6 +195,62 @@ async function run() {
     await page.locator('[data-review="reset"]').click();
     assert.equal(await page.locator("#review-progress").textContent(),"0 / 10 项已核对");
 
+    await go(page,"bench");
+    const blankReport=page.waitForEvent("download");
+    await page.locator("[data-save-bench]").click();
+    assert.match(await fs.readFile(await (await blankReport).path(),"utf8"),/本次模拟观察\n未观察/);
+    await go(page,"lab");
+    await page.getByText("回执丢失",{exact:true}).click();
+    await request.click();
+    await page.locator(".lab-state.unknown").waitFor();
+    await query.click();
+    await page.locator(".lab-readout a[href='#/bench']").click();
+    await page.waitForURL(url=>url.hash==="#/bench");
+    await audit(page,"review sample");
+    assert.equal(await page.locator(".evidence-rows > div").count(),4);
+    const paths={normal:"导出草案",timeout:"待人工复核",returned:"生成修订版"};
+    for(const [key,ending] of Object.entries(paths)) {
+      await page.locator('[data-branch="'+key+'"]').click();
+      for(let i=0;i<4;i++) await page.locator('[data-shift="1"]').click();
+      assert.equal(await page.locator(".branch-readout strong").textContent(),ending);
+      await page.screenshot({path:path.join(output,"branch-"+key+".png")});
+    }
+    await page.locator("#bench-notes").fill("测试：检查原请求 ID");
+    const report=page.waitForEvent("download");
+    await page.locator("[data-save-bench]").click();
+    const textReport=await fs.readFile(await (await report).path(),"utf8");
+    assert.match(textReport,/人工退回/);
+    assert.match(textReport,/E4/);
+    assert.match(textReport,/未批准/);
+    assert.match(textReport,/检查原请求 ID/);
+    assert.match(textReport,/回执丢失：补给已入账；补给 1，提交 1/);
+    await go(page,"workflows");
+    await audit(page,"workflow catalog");
+    const all=page.locator(".workflow-table tbody tr");
+    assert.equal(await all.count(),20);
+    const scores=await all.locator("td:last-child").allTextContents();
+    assert.deepEqual(scores,[...scores].sort((a,b)=>Number(b)-Number(a)));
+    await page.locator('[data-work-filter="gate"]').click();
+    assert.equal(await all.count(),3);
+    await page.locator('[data-work-filter="all"]').click();
+    for(const [project] of globalThis.ATLAS_WORKFLOWS) {
+      await go(page,"workflows/"+project.toLowerCase().replace("/","--"));
+      assert.equal(await page.locator("h1").textContent(),project);
+      assert.equal(await page.locator(".workflow-diagram").count(),1);
+    }
+    await go(page,"workflows/design");
+    assert.equal(await page.locator(".repo-list tbody tr").count(),50);
+    await go(page,"workflows/figures");
+    assert.equal(await page.locator(".workflow-diagram").count(),20);
+    await page.screenshot({path:path.join(output,"workflow-maps.png"),fullPage:true});
+    const reduced=await context.newPage();
+    await reduced.emulateMedia({reducedMotion:"reduce"});
+    await go(reduced,"lab");
+    assert.equal(await reduced.locator(".lab-state").evaluate(e=>getComputedStyle(e).animationName),"none");
+    await reduced.locator('[data-lab="request"]').click();
+    await reduced.locator(".lab-state.done").waitFor();
+    await reduced.close();
+
     for(const width of [320,390,768,1440]) {
       const mobile = await browser.newPage({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600});
       watch(mobile);
@@ -215,7 +273,8 @@ async function run() {
     assert.deepEqual(problems,[]);
     assert.deepEqual(a11y,[]);
     console.log("PASS: 51 detail routes; 20 repo rows; search, filters, 3 simulation branches, Markdown");
-    console.log("PASS: image decode, keyboard navigation, 4 viewport widths, 6 axe audits, no page errors");
+    console.log("PASS: 20 workflow details+figures, design top 50, 3 branch paths, evidence export, reduced motion");
+    console.log("PASS: image decode, keyboard navigation, 4 viewport widths, 8 axe audits, no page errors");
     console.log("Screenshots:",output);
   } finally {
     await browser.close();
