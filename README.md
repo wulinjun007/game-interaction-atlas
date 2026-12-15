@@ -1,8 +1,6 @@
 # 游戏交互设计知识库 / Game Interaction Atlas
 
-[本地入口](index.html) · [V1 调研与验收](QA.md) · [V2 调研与验收](V2-QA.md)
-
-当前为可本地打开的版本。GitHub Pages 尚未启用；页面内 GitHub 仓库链接指向计划中的公开远端。
+[打开游戏交互设计知识库](https://wulinjun007.github.io/game-interaction-atlas/) · [V1 调研与验收](QA.md) · [V2 调研与验收](V2-QA.md)
 
 从第一性原理拆解游戏交互：玩家感知世界、形成意图并采取行动，系统根据规则改变状态，玩家再根据反馈更新对世界的理解。框架建设、案例研究和设计验证共用这条回路。
 
@@ -14,8 +12,8 @@
 | [资料与开源](https://wulinjun007.github.io/game-interaction-atlas/#/sources) | 21 份原始资料、可复查的 GitHub 前 20 快照 |
 | [交互实验](https://wulinjun007.github.io/game-interaction-atlas/#/lab) | 补给舱模拟：成功、条件不足、回执丢失及原请求核对 |
 | [评审清单](https://wulinjun007.github.io/game-interaction-atlas/#/review) | 在当前浏览器保存勾选进度，导出 Markdown |
-| 补给舱评审 | 本地打开后选首页「补给舱评审」；有证据、状态表、三个分支与草案导出 |
-| 工作流与设计参考 | 本地打开后选首页「工作流对照」；有 20 个机制图及设计规范前 50 |
+| [补给舱评审](https://wulinjun007.github.io/game-interaction-atlas/#/bench) | 证据、状态表、三个分支与草案导出 |
+| [工作流与设计参考](https://wulinjun007.github.io/game-interaction-atlas/#/workflows) | 20 个机制图及设计规范前 50 |
 
 V2 的检索、运行记录和证据边界见 [V2-QA.md](V2-QA.md)。
 

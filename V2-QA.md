@@ -55,7 +55,7 @@ uv pip install --python .trial-venv/bin/python 'langgraph==1.3.3' 'pydantic-ai-s
 | V2 主路径 | 3 个分支、20 项详情与图、设计 Top 50、导出样题实际观察和未批准状态 |
 | 数据与视觉 | 320、390、768、1440 像素宽主要路由；首页资产解码；8 处 axe 自动抽检；减少动态效果时不播放动画仍可完成实验 |
 | 外部证据 | 真实玩家、读屏器、正式环境、端到端模型超时与人工净省时未验证 |
-| 部署 | 2026-12-13 GitHub API 返回 403 secondary rate limit，目标仓库不存在。通过已登录的 Chrome 复核：guochan007 是显示名称，个人主页、账户菜单的用户名与唯一仓库所有者都是 wulinjun007。未推送到其他仓库；未产生公开站。 |
+| 部署 | 2026-12-13 首次发布受限；2026-12-16 已建立[独立仓库](https://github.com/wulinjun007/game-interaction-atlas)。[站点入口](https://wulinjun007.github.io/game-interaction-atlas/) · [构建记录](https://github.com/wulinjun007/game-interaction-atlas/actions) |
 
 ## 五轮可核对优化
 
